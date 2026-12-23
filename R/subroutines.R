@@ -596,6 +596,9 @@ ftemp_inst_jmax <- function(
 #'
 viscosity_h2o <- function(tc, p) {
   
+  ## Limit to temperatures >= 0 deg C (liquid water)
+  tc <- ifelse(tc < 0, NA_real_, tc)
+  
   # Define reference temperature, density, and pressure values:
   tk_ast  <- 647.096    # Kelvin
   rho_ast <- 322.0      # kg/m^3
@@ -725,6 +728,9 @@ ftemp_arrh <- function(
 #' @export
 #'
 density_h2o <- function(tc, p){
+  
+  ## Limit to temperatures >= 0 deg C (liquid water) to avoid Tumlirz singularity
+  tc <- ifelse(tc < 0, NA_real_, tc)
   
   # Calculate lambda, (bar cm^3)/g:
   my_lambda <- 1788.316 +

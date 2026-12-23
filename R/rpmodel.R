@@ -288,6 +288,9 @@ rpmodel <- function(
     patm <- calc_patm(elv)
   }
 
+  ## Limit to temperatures >= 0 deg C (no predictions for sub-zero temperatures)
+  tc <- ifelse(tc < 0, NA_real_, tc)
+
   #---- Fixed parameters--------------------------------------------------------
   c_molmass <- 12.0107  # molecular mass of carbon (g)
   kPo <- 101325.0       # standard atmosphere, Pa (Allen, 1973)
@@ -305,7 +308,7 @@ rpmodel <- function(
     kphio <- ftemp_kphio( tc, c4 ) * kphio
   } else {
     if (c4){
-      kphio <- ftemp_kphio( 15.0, c4 ) * kphio
+      kphio <- ftemp_kphio( 15.0, c4 ) * kphio * ifelse(is.na(tc), NA_real_, 1.0)
     }
   }
 
@@ -448,7 +451,7 @@ rpmodel <- function(
   # Assimilation is not returned because it should not be confused with what 
   # is usually measured should use instantaneous assimilation for comparison to
   # measurements. This is returned by inst_rpmodel().
-  assim <- ifelse(a_j < a_c , a_j, a_c)
+  assim <- pmin(a_j, a_c)
   assim_eq_check <- all.equal(assim, gpp / c_molmass, tol = 0.001)
   if (! isTRUE(assim_eq_check)) {
       warning("rpmodel(): Assimilation and GPP are not identical.\n",

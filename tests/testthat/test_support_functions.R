@@ -93,3 +93,23 @@ test_that("quadratic functions",{
     -1
   )
 })
+
+test_that("density_h2o and viscosity_h2o return NA below 0 deg C", {
+  skip_on_cran()
+
+  expect_identical(density_h2o(-45, 101325), NA_real_)
+  expect_identical(viscosity_h2o(-45, 101325), NA_real_)
+  expect_identical(density_h2o(-0.1, 101325), NA_real_)
+  expect_identical(viscosity_h2o(-0.1, 101325), NA_real_)
+  expect_identical(viscosity_h2o(-300, 101325), NA_real_)
+
+  rho_vec <- density_h2o(c(-45, -1, 0, 20), 101325)
+  mu_vec <- viscosity_h2o(c(-45, -1, 0, 20), 101325)
+  expect_equal(is.na(rho_vec), c(TRUE, TRUE, FALSE, FALSE))
+  expect_equal(is.na(mu_vec), c(TRUE, TRUE, FALSE, FALSE))
+  expect_true(all(is.finite(rho_vec[3:4]) & rho_vec[3:4] > 900))
+  expect_true(all(is.finite(mu_vec[3:4]) & mu_vec[3:4] > 0))
+
+  expect_equal(length(density_h2o(-5, c(101325, 90000))), 2)
+  expect_true(all(is.na(density_h2o(-5, c(101325, 90000)))))
+})
